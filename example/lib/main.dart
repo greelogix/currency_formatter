@@ -164,13 +164,24 @@ class _DemoHomePageState extends State<DemoHomePage> {
   }
 
   Future<void> _copyToClipboard(String value) async {
-    await Clipboard.setData(ClipboardData(text: value));
+    String message;
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+      message = 'Copied "$value"';
+    } on PlatformException {
+      message =
+          'Clipboard unavailable. Check your clipboard permissions and try again.';
+    } on MissingPluginException {
+      message = 'Copy is unavailable on this platform.';
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: Text('Copied "$value"'),
+        content: Text(message),
       ),
     );
   }
